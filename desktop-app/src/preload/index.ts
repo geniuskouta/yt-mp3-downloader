@@ -1,10 +1,18 @@
 import { contextBridge, ipcRenderer } from 'electron'
 import { electronAPI } from '@electron-toolkit/preload'
 
+type CustomAPI = {
+  selectDirectory: () => void
+  downloadMp3: (url: string, directory: string) => void
+  onDownloadProgress: (callback: (progress: number) => void) => void
+  onDownloadComplete: (callback: (message: string) => void) => void
+  onDownloadError: (callback: (message: string) => void) => void
+}
+
 // Custom APIs for renderer
-const api = {
+const api: CustomAPI = {
   selectDirectory: () => ipcRenderer.invoke('dialog:openDirectory'),
-  downloadMp3: (url, directory) => ipcRenderer.send('yt.download.mp3', { url, downloadDir: directory }),
+  downloadMp3: (url: string, directory: string) => ipcRenderer.send('yt.download.mp3', { url, downloadDir: directory }),
   onDownloadProgress: (callback) => {
     const listener = (event, progress) => callback(progress)
     ipcRenderer.on('yt.download.mp3.progress', listener)
