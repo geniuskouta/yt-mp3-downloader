@@ -72,55 +72,47 @@ function App() {
   }
 
   return (
-    <div className="flex items-center justify-center min-h-screen bg-gray-800 text-white font-sans">
-      <div className="w-full max-w-lg p-8 space-y-6 bg-gray-900 rounded-xl shadow-2xl">
-        <h1 className="text-3xl font-bold text-center text-blue-400">YT MP3 Downloader</h1>
-
-        {/* URL Input */}
-        <div className="space-y-2">
-          <label htmlFor="url-input" className="text-sm font-medium text-gray-300">
-            YouTube URL
-          </label>
+    <div className="">
+        <h1 className="app-title">Enter Youtube URL</h1>
+        <input
+          id="url-input"
+          type="text"
+          value={url}
+          onChange={(e) => setUrl(e.target.value)}
+          placeholder="https://www.youtube.com/watch?v=..."
+          className="yt-url-input"
+        />
+        <div className='yt-download-dir-container'>
           <input
-            id="url-input"
+            id="download-dir-input"
             type="text"
-            value={url}
-            onChange={(e) => setUrl(e.target.value)}
-            placeholder="https://www.youtube.com/watch?v=..."
-            className="w-full px-4 py-2 text-white bg-gray-700 border border-gray-600 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+            value={downloadDir}
+            placeholder="Select download distination"
+            readOnly
+            className="yt-download-dir-input"
           />
-        </div>
-
-        {/* Directory Selector */}
-        <div className="space-y-2">
           <button
             onClick={handleSelectDirectory}
-            className="w-full px-4 py-2 font-semibold text-white bg-gray-600 rounded-md hover:bg-gray-700 transition duration-200 focus:outline-none focus:ring-2 focus:ring-gray-500"
+            className="yt-download-dir-button"
           >
-            Select Download Folder
+            Browse
           </button>
-          {downloadDir && (
-            <p className="text-xs text-center text-gray-400 break-all">Saving to: {downloadDir}</p>
-          )}
         </div>
-
-        {/* Download Button */}
-        <button
-          onClick={handleDownload}
-          disabled={!url || !downloadDir || status === 'downloading'}
-          className="w-full px-4 py-3 font-bold text-white bg-blue-600 rounded-md hover:bg-blue-700 transition duration-200 disabled:bg-gray-500 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-blue-500"
-        >
-          {status === 'downloading' ? 'Downloading...' : 'Download MP3'}
-        </button>
-
-        {/* Status Display */}
+        <div>
+          <button
+            onClick={handleDownload}
+            disabled={!url || !downloadDir || status === 'downloading'}
+            className="yt-download-button"
+          >
+            {status === 'downloading' ? 'Downloading...' : 'Download MP3'}
+          </button>
+        </div>
         {status !== 'idle' && (
           <div className="p-4 mt-4 text-center bg-gray-800 rounded-md">
             <p className={`text-sm font-medium ${getStatusColor()}`}>{progress}</p>
           </div>
         )}
       </div>
-    </div>
   )
 }
 
