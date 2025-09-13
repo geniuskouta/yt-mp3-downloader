@@ -65,6 +65,12 @@ body {
   padding: 4px 12px;
 }
 
+.yt-download-action-button-group {
+  display: flex;
+  gap: 12px;
+  margin-top: 10px;
+}
+
 .yt-download-button {
   color: #ffffff;
   font-size: 14px;
@@ -73,11 +79,19 @@ body {
   height: 32px;
   border-radius: 8px;
   padding: 4px 12px;
-  margin-top: 6px;
 }
 
 .yt-download-button:disabled {
   opacity: 0.6;
+}
+
+.yt-download-file-show-button {
+  color: var(--primary-color);
+  font-size: 14px;
+  border: none;
+  height: 32px;
+  border-radius: 8px;
+  padding: 4px 12px;
 }
 
 @media (max-width: 720px) {

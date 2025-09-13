@@ -87,6 +87,16 @@ app.whenReady().then(() => {
     return null
   })
 
+  // 3. Handles the request to show the downloaded file in the system's file explorer.
+  // This is the key handler for the "Show in Folder" button.
+  ipcMain.on('shell:showItemInFolder', (event, filePath) => {
+    if (filePath) {
+      // The 'shell' module is the safe, cross-platform way to do this.
+      console.log(filePath)
+      shell.showItemInFolder(filePath)
+    }
+  })
+
   createWindow()
 
   app.on('activate', function () {

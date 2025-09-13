@@ -48,9 +48,19 @@ class YoutubeDownloader extends EventEmitter {
     console.log(`Spawning yt-dlp with args: ${args.join(' ')}`)
 
     // 2. Listen to the process's stdout for progress updates
+    let finalFilePath = null;
     ytDlpProcess.stdout.on('data', (data) => {
       const output = data.toString()
       this.emit('progress', output)
+
+      const destinationPrefix = '[ExtractAudio] Destination: ';
+
+      if (output.includes(destinationPrefix)) {
+        // 3. If it does, extract the path that comes after the prefix
+        //    and save it to our variable.
+        finalFilePath = output.substring(destinationPrefix.length).trim();
+      }
+
     })
 
     // 3. Listen to stderr for potential errors
@@ -64,7 +74,7 @@ class YoutubeDownloader extends EventEmitter {
     ytDlpProcess.on('close', (code) => {
       if (code === 0) {
         console.log('yt-dlp process finished successfully.')
-        this.emit('finish', `Download completed for ${url}`)
+        this.emit('finish', finalFilePath)
       } else {
         console.error(`yt-dlp process exited with code ${code}`)
         // The 'error' event for a non-zero exit might have already been sent via stderr,

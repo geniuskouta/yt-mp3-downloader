@@ -6,7 +6,8 @@ type CustomAPI = {
   downloadMp3: (url: string, directory: string) => void
   onDownloadProgress: (callback: (progress: number) => void) => void
   onDownloadComplete: (callback: (message: string) => void) => void
-  onDownloadError: (callback: (message: string) => void) => void
+  onDownloadError: (callback: (message: string) => void) => void,
+  showItemInFolder: (filePath: string) => void
 }
 
 // Custom APIs for renderer
@@ -27,6 +28,9 @@ const api: CustomAPI = {
     const listener = (event, error) => callback(error)
     ipcRenderer.on('yt.download.mp3.error', listener)
     return () => ipcRenderer.removeListener('yt.download.mp3.error', listener)
+  },
+  showItemInFolder: (filePath: string) => {
+    ipcRenderer.send('shell:showItemInFolder', filePath)
   }
 }
 

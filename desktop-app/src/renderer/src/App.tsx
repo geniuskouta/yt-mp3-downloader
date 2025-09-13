@@ -7,7 +7,8 @@ function App() {
   const [url, setUrl] = useState('')
   const [downloadDir, setDownloadDir] = useState('')
   const [status, setStatus] = useState('idle') // 'idle', 'downloading', 'success', 'error'
-  const [progress, setProgress] = useState('')
+  const [progress, setProgress] = useState(0)
+  const [downloadedFilePath, setDownloadedFilePath] = useState('');
 
   // This effect sets up the IPC listeners when the component mounts.
   useEffect(() => {
@@ -15,22 +16,20 @@ function App() {
     const removeProgressListener = window.api.onDownloadProgress((progressText) => {
       const match = progressText.match(progressRegex)
       if (match && match[1]) {
-        setProgress(`${match[1]}%`)
+        console.log(match[1])
+        setProgress(Number(match[1]))
       }
-      // You could also display the raw text if you prefer:
-      // setProgress(progressText);
     })
 
     // Listener for download completion
-    const removeCompleteListener = window.api.onDownloadComplete((message) => {
+    const removeCompleteListener = window.api.onDownloadComplete((filePath) => {
+      setDownloadedFilePath(filePath)
       setStatus('success')
-      setProgress(message)
     })
 
     // Listener for errors
     const removeErrorListener = window.api.onDownloadError((error) => {
       setStatus('error')
-      setProgress(`Error: ${error}`)
     })
 
     // Cleanup function to remove listeners when the component unmounts
@@ -54,20 +53,13 @@ function App() {
       return
     }
     setStatus('downloading')
-    setProgress('Starting download...')
+    setProgress(0)
     window.api.downloadMp3(url, downloadDir)
   }
 
-  const getStatusColor = () => {
-    switch (status) {
-      case 'downloading':
-        return 'text-blue-400'
-      case 'success':
-        return 'text-green-400'
-      case 'error':
-        return 'text-red-400'
-      default:
-        return 'text-gray-400'
+  const handleShowInFolder = () => {
+    if(downloadedFilePath) {
+      window.api.showItemInFolder(downloadedFilePath)
     }
   }
 
@@ -98,7 +90,7 @@ function App() {
             Browse
           </button>
         </div>
-        <div>
+        <div className='yt-download-action-button-group'>
           <button
             onClick={handleDownload}
             disabled={!url || !downloadDir || status === 'downloading'}
@@ -106,12 +98,15 @@ function App() {
           >
             {status === 'downloading' ? 'Downloading...' : 'Download MP3'}
           </button>
+          {
+            downloadedFilePath &&
+            <button className="yt-download-file-show-button" onClick={handleShowInFolder}>Show in folder</button>
+          }
         </div>
-        {status !== 'idle' && (
-          <div className="p-4 mt-4 text-center bg-gray-800 rounded-md">
-            <p className={`text-sm font-medium ${getStatusColor()}`}>{progress}</p>
-          </div>
-        )}
+        {
+          status == 'downloading' &&
+          <progress id="yt-download" max="100" value={progress}></progress>
+        }
       </div>
   )
 }
