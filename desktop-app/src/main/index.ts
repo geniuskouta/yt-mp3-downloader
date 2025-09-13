@@ -1,7 +1,8 @@
-import { app, shell, BrowserWindow, ipcMain } from 'electron'
+import { app, shell, BrowserWindow, ipcMain, dialog } from 'electron'
 import { join } from 'path'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
 import icon from '../../resources/icon.png?asset'
+import YoutubeDownloader from './infra/youtube-downloader'
 
 function createWindow(): void {
   // Create the browser window.
@@ -51,6 +52,40 @@ app.whenReady().then(() => {
 
   // IPC test
   ipcMain.on('ping', () => console.log('pong'))
+
+  /**
+   * Handles the 'mp3-download' event by using the YoutubeDownloader class.
+   * This keeps the IPC handler clean and focused on communication.
+   */
+  ipcMain.on('yt.download.mp3', (event, { url, downloadDir }) => {
+    const downloader = new YoutubeDownloader()
+
+    // 1. Bridge the downloader's events to the renderer process
+    downloader.on('progress', (progress) => {
+      event.sender.send('yt.download.mp3.progress', progress)
+    })
+
+    downloader.on('error', (error) => {
+      event.sender.send('yt.download.mp3.error', error)
+    })
+
+    downloader.on('finish', (message) => {
+      event.sender.send('yt.download.mp3.complete', message)
+    })
+
+    // 2. Start the download process
+    downloader.downloadAsMp3(url, downloadDir)
+  })
+
+  ipcMain.handle('dialog:openDirectory', async () => {
+    const { canceled, filePaths } = await dialog.showOpenDialog({
+      properties: ['openDirectory']
+    })
+    if (!canceled) {
+      return filePaths[0]
+    }
+    return null
+  })
 
   createWindow()
 
