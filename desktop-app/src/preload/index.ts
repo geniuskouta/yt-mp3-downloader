@@ -15,17 +15,17 @@ const api: CustomAPI = {
   selectDirectory: () => ipcRenderer.invoke('dialog:openDirectory'),
   downloadMp3: (url: string, directory: string) => ipcRenderer.send('yt.download.mp3', { url, downloadDir: directory }),
   onDownloadProgress: (callback) => {
-    const listener = (event, progress) => callback(progress)
+    const listener = (_, progress) => callback(progress)
     ipcRenderer.on('yt.download.mp3.progress', listener)
     return () => ipcRenderer.removeListener('yt.download.mp3.progress', listener)
   },
   onDownloadComplete: (callback) => {
-    const listener = (event, message) => callback(message)
+    const listener = (_, message) => callback(message)
     ipcRenderer.on('yt.download.mp3.complete', listener)
     return () => ipcRenderer.removeListener('yt.download.mp3.complete', listener)
   },
   onDownloadError: (callback) => {
-    const listener = (event, error) => callback(error)
+    const listener = (_, error) => callback(error)
     ipcRenderer.on('yt.download.mp3.error', listener)
     return () => ipcRenderer.removeListener('yt.download.mp3.error', listener)
   },

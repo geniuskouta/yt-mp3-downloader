@@ -3,6 +3,30 @@
   "version": "1.0.0",
   "description": "An Electron application with React and TypeScript",
   "main": "./out/main/index.js",
+  "build": {
+    "appId": "com.knakano.yt-downloader",
+    "mac": {
+      "category": "public.app-category.utilities",
+      "target": [
+        "dmg",
+        "zip"
+      ],
+      "icon": "build/icon.icns"
+    },
+    "extraResources": [
+      {
+        "from": "resources/bin/",
+        "to": "bin",
+        "filter": [
+          "yt-dlp"
+        ]
+      },
+      {
+        "from": "node_modules/ffmpeg-static/ffmpeg",
+        "to": "bin/ffmpeg"
+      }
+    ]
+  },
   "author": "example.com",
   "homepage": "https://electron-vite.org",
   "scripts": {
@@ -23,7 +47,8 @@
   "dependencies": {
     "@electron-toolkit/preload": "^3.0.2",
     "@electron-toolkit/utils": "^4.0.0",
-    "electron-updater": "^6.3.9"
+    "electron-updater": "^6.3.9",
+    "ffmpeg-static": "^5.2.0"
   },
   "devDependencies": {
     "@electron-toolkit/eslint-config-prettier": "^3.0.0",

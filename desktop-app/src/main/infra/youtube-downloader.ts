@@ -1,7 +1,7 @@
 import { spawn } from 'child_process'
 import path from 'path'
 import EventEmitter from 'events'
-
+import { app } from 'electron'
 /**
  * Manages the download and conversion of a YouTube video to MP3
  * by wrapping the yt-dlp command-line tool.
@@ -31,18 +31,34 @@ class YoutubeDownloader extends EventEmitter {
 
     const outputTemplate = path.join(downloadDir, '%(title)s.mp3')
 
+    let ytDlpPath = "";
+    let ffmpegPath = "";
+    if (!app.isPackaged) {
+      // DEVELOPMENT PATHS
+      // Use yt-dlp from your project's resources folder
+      ytDlpPath = path.join(process.cwd(), 'resources/bin/yt-dlp');
+      // Use ffmpeg directly from the node_modules package
+      ffmpegPath = require('ffmpeg-static');
+    } else {
+      // PACKAGED APP (PRODUCTION) PATHS
+      // Both binaries have been copied to the 'bin' folder inside the app's resources.
+      const binaryDirectory = path.join(process.resourcesPath, 'bin');
+      const executableSuffix = process.platform === 'win32' ? '.exe' : '';
+      
+      ytDlpPath = path.join(binaryDirectory, `yt-dlp${executableSuffix}`);
+      ffmpegPath = path.join(binaryDirectory, `ffmpeg${executableSuffix}`);
+    }
+
     const args = [
+      '--ffmpeg-location', ffmpegPath, // <-- THIS IS THE KEY
       '--extract-audio',
       '--audio-format', 'mp3',
-      '--audio-quality', '0', // 0 is best
+      '--audio-quality', '0',
       '-o', outputTemplate,
-      '--no-playlist', // Ensure only the single video is downloaded
+      '--no-playlist',
       url
     ]
 
-    // For local testing, this assumes 'yt-dlp' is in the system's PATH.
-    // For a packaged app, you would resolve this to the bundled executable.
-    const ytDlpPath = 'yt-dlp'
     const ytDlpProcess = spawn(ytDlpPath, args)
 
     console.log(`Spawning yt-dlp with args: ${args.join(' ')}`)

@@ -32,6 +32,7 @@ function App() {
 
     // Listener for errors
     const removeErrorListener = window.api.onDownloadError((error) => {
+      console.log(error)
       setStatus('error')
     })
 
