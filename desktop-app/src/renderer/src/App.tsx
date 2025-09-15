@@ -8,7 +8,7 @@ function App() {
   const [downloadDir, setDownloadDir] = useState('')
   const [status, setStatus] = useState('idle') // 'idle', 'downloading', 'success', 'error'
   const [progress, setProgress] = useState(0)
-  const [downloadedFilePathList, setDownloadedFilePathList] = useState<string[]>([]);
+  const [downloadedFilePathList, setDownloadedFilePathList] = useState<string[]>([])
 
   // This effect sets up the IPC listeners when the component mounts.
   useEffect(() => {
@@ -23,9 +23,9 @@ function App() {
 
     // Listener for download completion
     const removeCompleteListener = window.api.onDownloadComplete((filePath: string) => {
-      if(filePath) {
+      if (filePath) {
         // ✅ Use the functional update form here
-        setDownloadedFilePathList(prevList => [filePath, ...prevList])
+        setDownloadedFilePathList((prevList) => [filePath, ...prevList])
       }
       setStatus('success')
     })
@@ -67,52 +67,55 @@ function App() {
 
   return (
     <div className="">
-        <div className='app-title'>Download Youtube</div>
-        <input
-          id="url-input"
-          type="text"
-          value={url}
-          onChange={(e) => setUrl(e.target.value)}
-          placeholder="Paste a youtube URL to download"
-          className="yt-url-input"
-        />
-        <div className='yt-download-action-button-group'>
-          <button
-            onClick={handleDownload}
-            disabled={!url || !downloadDir || status === 'downloading'}
-            className="yt-download-button"
-          >
-            {status === 'downloading' ? 'Downloading...' : 'Download MP3'}
-          </button>
-        </div>
-        <div className='yt-download-dir-container'>
-          <input
-            id="download-dir-input"
-            type="text"
-            value={downloadDir}
-            placeholder="Browse to select the folder"
-            readOnly
-            className="yt-download-dir-input"
-          />
-          <button
-            onClick={handleSelectDirectory}
-            className="yt-download-dir-button"
-          >
-            Browse
-          </button>
-        </div>
-        {
-          status == 'downloading' &&
-          <div className='download-progress-wrapper'>
-            <div className='download-progress' style={{ width: progress + '%'}}></div>
-          </div>
-        }
-        <div className='yt-download-file-show-button-group'>
-          {downloadedFilePathList.map(downloadFilePath => {
-            return <button className="yt-download-file-show-button" onClick={() => handleShowInFolder(downloadFilePath)}>{downloadFilePath}</button>
-          })}
-        </div>
+      <div className="app-title">Download Youtube</div>
+      <input
+        id="url-input"
+        type="text"
+        value={url}
+        onChange={(e) => setUrl(e.target.value)}
+        placeholder="Paste a youtube URL to download"
+        className="yt-url-input"
+      />
+      <div className="yt-download-action-button-group">
+        <button
+          onClick={handleDownload}
+          disabled={!url || !downloadDir || status === 'downloading'}
+          className="yt-download-button"
+        >
+          {status === 'downloading' ? 'Downloading...' : 'Download MP3'}
+        </button>
       </div>
+      <div className="yt-download-dir-container">
+        <input
+          id="download-dir-input"
+          type="text"
+          value={downloadDir}
+          placeholder="Browse to select the folder"
+          readOnly
+          className="yt-download-dir-input"
+        />
+        <button onClick={handleSelectDirectory} className="yt-download-dir-button">
+          Browse
+        </button>
+      </div>
+      {status == 'downloading' && (
+        <div className="download-progress-wrapper">
+          <div className="download-progress" style={{ width: progress + '%' }}></div>
+        </div>
+      )}
+      <div className="yt-download-file-show-button-group">
+        {downloadedFilePathList.map((downloadFilePath) => {
+          return (
+            <button
+              className="yt-download-file-show-button"
+              onClick={() => handleShowInFolder(downloadFilePath)}
+            >
+              {downloadFilePath}
+            </button>
+          )
+        })}
+      </div>
+    </div>
   )
 }
 
